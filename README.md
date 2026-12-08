@@ -1,5 +1,7 @@
 # Auth demo (React + Vite + Vercel functions)
 
+demo here - https://login-auth-demo.vercel.app/
+
 Login, staying logged in, a protected page, automatic token refresh and logout, using
 **HttpOnly cookies** like a real app. The identity provider is the public
 [DummyJSON](https://dummyjson.com/docs/auth) API; a few small serverless functions in `/api` sit between
@@ -13,14 +15,6 @@ npm run dev      # http://localhost:5173  (the /api functions run locally too)
 npm run build    # frontend build into dist/
 ```
 
-## Deploy to Vercel
-
-1. Push this folder to a GitHub repo.
-2. On vercel.com choose **Add New > Project** and import the repo.
-3. Vercel detects Vite for the frontend and turns every file in `api/` into a serverless function. Click **Deploy**.
-
-No environment variables are required. (Optional: `AUTH_API_URL` overrides the auth service URL.)
-
 ---
 
 ## Why a server is needed for HttpOnly cookies
@@ -29,8 +23,7 @@ An **HttpOnly cookie** is a cookie that JavaScript cannot read or write. Only th
 using a `Set-Cookie` response header. So a React-only app cannot use them, and cookies from `dummyjson.com`
 would be "third-party" cookies on your Vercel domain, which browsers increasingly block.
 
-The fix: the browser talks only to **your own** `/api/*` (same domain). Those functions call DummyJSON for you
-and set the cookies.
+'`dummyjson.com` does NOT send HttpOnly cookie, but for this demo app using HttpOnly cookie, I have created serverless functions in \*_my own"" `/api/_`(same domain). Those functions call DummyJSON for this app and set the cookies. The browser talks only to`/api/\*`.
 
 ```
 React app                 your /api (Vercel functions)             DummyJSON
@@ -45,7 +38,7 @@ React app                 your /api (Vercel functions)             DummyJSON
 
 The React code never sees a token. A script injected into your page (XSS) cannot steal them either.
 
-## The concepts, simply
+## The concepts explored here:
 
 **Authentication**: proving who you are (username + password).
 
@@ -55,14 +48,14 @@ The React code never sees a token. A script injected into your page (XSS) cannot
 
 **Cookie flags used** (see `api/_lib/auth.js`):
 
-| Flag | Meaning |
-|---|---|
-| `HttpOnly` | JavaScript cannot read it, so XSS can't steal the token |
-| `Secure` | Only sent over https (added automatically on Vercel) |
-| `SameSite=Strict` | Never sent on requests started by other websites, which blocks CSRF |
-| `Path=/api` (access) | Browser only sends it to `/api/*` |
+| Flag                               | Meaning                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------- |
+| `HttpOnly`                         | JavaScript cannot read it, so XSS can't steal the token                               |
+| `Secure`                           | Only sent over https (added automatically on Vercel)                                  |
+| `SameSite=Strict`                  | Never sent on requests started by other websites, which blocks CSRF                   |
+| `Path=/api` (access)               | Browser only sends it to `/api/*`                                                     |
 | `Path=/api/auth/refresh` (refresh) | The refresh token is sent to **one** URL only, so it is exposed as little as possible |
-| `Max-Age` | Browser deletes it after this many seconds |
+| `Max-Age`                          | Browser deletes it after this many seconds                                            |
 
 ### The flows
 
@@ -94,16 +87,16 @@ LOGOUT      POST /api/auth/logout
 
 ## Where to look
 
-| File | What it shows |
-|---|---|
-| `api/_lib/auth.js` | Cookie creation/deletion, calling DummyJSON |
-| `api/auth/login.js` | Verify password, set cookies, return only the profile |
-| `api/auth/me.js` | Read the access cookie, fetch the private data |
-| `api/auth/refresh.js` | Read refresh cookie, set new cookies |
-| `api/auth/logout.js` | Delete cookies |
-| `src/api.js` | Client fetch calls (no tokens anywhere) |
+| File                  | What it shows                                             |
+| --------------------- | --------------------------------------------------------- |
+| `api/_lib/auth.js`    | Cookie creation/deletion, calling DummyJSON               |
+| `api/auth/login.js`   | Verify password, set cookies, return only the profile     |
+| `api/auth/me.js`      | Read the access cookie, fetch the private data            |
+| `api/auth/refresh.js` | Read refresh cookie, set new cookies                      |
+| `api/auth/logout.js`  | Delete cookies                                            |
+| `src/api.js`          | Client fetch calls (no tokens anywhere)                   |
 | `src/AuthContext.jsx` | Session state, restore on load, automatic refresh + retry |
-| `vite.config.js` | Runs `/api` functions during `npm run dev` |
+| `vite.config.js`      | Runs `/api` functions during `npm run dev`                |
 
 ## Good to know
 
@@ -121,7 +114,7 @@ a `token` is passed. `me.js` is the only caller that passes one. `login.js` and 
 or the refresh token in the request body instead.
 
 **`credentials: 'same-origin'`** (in `src/api.js`) is enough because the React app and `/api` share one
-domain. If the API lived on a different origin you would need `credentials: 'include'`, CORS with
+domain. If the API lived on a different origin we would need `credentials: 'include'`, CORS with
 `Access-Control-Allow-Credentials: true` and a specific allowed origin, and probably `SameSite=None; Secure`.
 
 **Route guards are not security.** The `needsLogin` check in `App.jsx` only hides UI. The real check is the
