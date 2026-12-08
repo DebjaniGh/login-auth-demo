@@ -23,7 +23,7 @@ An **HttpOnly cookie** is a cookie that JavaScript cannot read or write. Only th
 using a `Set-Cookie` response header. So a React-only app cannot use them, and cookies from `dummyjson.com`
 would be "third-party" cookies on your Vercel domain, which browsers increasingly block.
 
-'`dummyjson.com` does NOT send HttpOnly cookie, but for this demo app using HttpOnly cookie, I have created serverless functions in \*_my own"" `/api/_`(same domain). Those functions call DummyJSON for this app and set the cookies. The browser talks only to`/api/\*`.
+`dummyjson.com` does NOT send HttpOnly cookie, but for this demo app using HttpOnly cookie, I have created serverless functions in **my own** `/api/_`(same domain). Those functions call DummyJSON for this app and set the cookies. The browser talks only to`/api/\*`.
 
 ```
 React app                 your /api (Vercel functions)             DummyJSON
